@@ -97,7 +97,7 @@ SymCryptWipeAsmLoop:
 SymCryptWipeAsmDone:        
         ret
 
-SymCryptWipeAsmUnaligned:
+SymCryptWipeAsmUnAligned:
         ;
         ; At this point we know that cbData(rdx) >= 8 and pbData(rcx) is unaligned. 
         ; We wipe 4 bytes and set our pointer & length to the remaining aligned buffer

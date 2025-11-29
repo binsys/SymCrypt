@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.13.0)
+#cmake_minimum_required(VERSION 3.13.0)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 message("Python 3 path: ${Python3_EXECUTABLE}")
@@ -6,22 +6,22 @@ message("Python 3 path: ${Python3_EXECUTABLE}")
 if(WIN32)
     # Require Windows 10 SDK version 18362 for BCRYPT_TLS_CBC_HMAC_VERIFY_FLAG
     # Must be done before the "project" directive
-    set(CMAKE_SYSTEM_VERSION 10.0.18362)
+    #set(CMAKE_SYSTEM_VERSION 10.0.18362)
 endif()
 
 set(SYMCRYPT_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Set version number using helper script
-execute_process(
-    COMMAND ${Python3_EXECUTABLE} ${SYMCRYPT_SOURCE_DIR}/scripts/version.py --build-info
-    OUTPUT_VARIABLE SYMCRYPT_VERSION
-    RESULT_VARIABLE SYMCRYPT_VERSION_RESULT
-)
+#execute_process(
+#    COMMAND ${Python3_EXECUTABLE} ${SYMCRYPT_SOURCE_DIR}/scripts/version.py --build-info
+#    OUTPUT_VARIABLE SYMCRYPT_VERSION
+#    RESULT_VARIABLE SYMCRYPT_VERSION_RESULT
+#)
 
-if(NOT SYMCRYPT_VERSION_RESULT EQUAL 0)
-    message(FATAL_ERROR "Failed to determine SymCrypt version: ${SYMCRYPT_VERSION_RESULT}")
-endif()
-
+#if(NOT SYMCRYPT_VERSION_RESULT EQUAL 0)
+#    message(FATAL_ERROR "Failed to determine SymCrypt version: ${SYMCRYPT_VERSION_RESULT}")
+#endif()
+set(SYMCRYPT_VERSION "103.4.3")
 string(STRIP ${SYMCRYPT_VERSION} SYMCRYPT_VERSION)
 
 string(REGEX MATCH "([0-9]+).([0-9]+).([0-9]+)" _ ${SYMCRYPT_VERSION})
@@ -31,10 +31,10 @@ set(SYMCRYPT_CODE_VERSION_PATCH ${CMAKE_MATCH_3})
 
 message(STATUS "SymCrypt version ${SYMCRYPT_CODE_VERSION_API}.${SYMCRYPT_CODE_VERSION_MINOR}.${SYMCRYPT_CODE_VERSION_PATCH}")
 
-project(SymCrypt
-    VERSION ${SYMCRYPT_VERSION}
-    DESCRIPTION "Cryptographic library"
-    HOMEPAGE_URL "https://github.com/microsoft/SymCrypt")
+#project(SymCrypt
+#    VERSION ${SYMCRYPT_VERSION}
+#    DESCRIPTION "Cryptographic library"
+#    HOMEPAGE_URL "https://github.com/microsoft/SymCrypt")
 
 option(
     SYMCRYPT_USE_ASM
@@ -95,6 +95,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+
 message(STATUS "Host: ${CMAKE_HOST_SYSTEM_NAME} ${CMAKE_HOST_SYSTEM_PROCESSOR}")
 message(STATUS "Target: ${CMAKE_SYSTEM_NAME} ${SYMCRYPT_TARGET_ARCH} ${SYMCRYPT_TARGET_ENV}")
 message(STATUS "ASM optimizations: ${SYMCRYPT_USE_ASM}")
@@ -136,9 +137,15 @@ endif()
 include_directories(inc)
 include_directories(${CMAKE_BINARY_DIR}/inc)
 
+include_directories(BEFORE "${WDK_ROOT}/Include/${WDK_INC_VERSION}/km")
+include_directories(BEFORE "${WDK_ROOT}/Include/${WDK_INC_VERSION}/km/crt")
+include_directories(BEFORE "${WDK_ROOT}/Include/${WDK_INC_VERSION}/shared")
+
 # Process pkg-config file
 configure_file(conf/symcrypt.pc.in symcrypt.pc @ONLY)
 
 add_subdirectory(lib)
-add_subdirectory(modules)
-add_subdirectory(unittest)
+#add_subdirectory(modules)
+#add_subdirectory(unittest)
+
+add_cmakefile_target()

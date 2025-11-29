@@ -167,6 +167,7 @@ function(process_cppasm filepath outformat archdefine)
             OUTPUT ${output_asm}
             COMMAND "${CMAKE_C_COMPILER}" /nologo /EP /P /Fi${output_asm} ${filepath}
                 -I${CMAKE_CURRENT_SOURCE_DIR} -I${CMAKE_CURRENT_SOURCE_DIR}/${rootpath} -I${SYMCRYPT_SOURCE_DIR}/inc
+                -I${X_NT_BUILD_PUBLIC_ROOT}/shared/inc
                 -DSYMCRYPT_MASM -DSYMCRYPT_CPU_${archdefineupper} ${dbg_definition}
             MAIN_DEPENDENCY ${filepath}
             DEPENDS ${SYMCRYPT_SOURCE_DIR}/inc/C_asm_shared.inc ${filepath} symcryptasm_shared.cppasm
@@ -283,6 +284,22 @@ if(WIN32 AND SYMCRYPT_USE_ASM)
             arm64/fdef369_asm-armasm64.asm
             arm64/wipe-armasm64.asm
             PROPERTIES LANGUAGE ASM_MARMASM)
+    elseif(SYMCRYPT_TARGET_ARCH STREQUAL "ARM")
+        list(APPEND SOURCES_COMMON
+            #arm/fdef_asm-masm.asm
+            #arm/fdef369_asm-masm.asm
+            arm/fdef_asm.asm
+            arm/aesasm.asm
+            arm/wipe.asm
+
+        )
+        set_source_files_properties(
+            #arm64/fdef_asm-masm.asm
+            #arm64/fdef369_asm-masm.asm
+            arm/fdef_asm.asm
+            arm/aesasm.asm
+            arm/wipe.asm
+            PROPERTIES LANGUAGE ASM_MARMASM)
     endif()
 elseif(NOT WIN32 AND SYMCRYPT_USE_ASM)
     if(SYMCRYPT_TARGET_ARCH MATCHES "AMD64")
@@ -365,13 +382,13 @@ if(WIN32)
     # Disable run-time type information for SymCrypt library - we do not use it
     add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/GR->)
 
-    add_library(symcrypt_usermodewin7 STATIC env_windowsUserModeWin7.c)
-    set_target_properties(symcrypt_usermodewin7 PROPERTIES PREFIX "")
-    target_link_libraries(symcrypt_usermodewin7 symcrypt_common)
+    #add_library(symcrypt_usermodewin7 STATIC env_windowsUserModeWin7.c)
+    #set_target_properties(symcrypt_usermodewin7 PROPERTIES PREFIX "")
+    #target_link_libraries(symcrypt_usermodewin7 symcrypt_common)
 
-    add_library(symcrypt_usermodewin8_1 STATIC env_windowsUserModeWin8_1.c)
-    set_target_properties(symcrypt_usermodewin8_1 PROPERTIES PREFIX "")
-    target_link_libraries(symcrypt_usermodewin8_1 symcrypt_common)
+    #add_library(symcrypt_usermodewin8_1 STATIC env_windowsUserModeWin8_1.c)
+    #set_target_properties(symcrypt_usermodewin8_1 PROPERTIES PREFIX "")
+    #target_link_libraries(symcrypt_usermodewin8_1 symcrypt_common)
 endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
@@ -423,6 +440,12 @@ include_directories(${SYMCRYPT_SOURCE_DIR}/inc)
 
 add_library(symcrypt_common STATIC ${SOURCES_COMMON})
 
-add_library(symcrypt_generic STATIC env_generic.c)
-set_target_properties(symcrypt_generic PROPERTIES PREFIX "")
-target_link_libraries(symcrypt_generic symcrypt_common)
+add_definitions(-DPCAT -D_pcat_)
+
+add_library(symcrypt-fre STATIC env_windowsBootLib.c)
+set_target_properties(symcrypt-fre PROPERTIES PREFIX "")
+target_link_libraries(symcrypt-fre symcrypt_common)
+
+#target_include_directories(symcrypt-fre PRIVATE "${WDK_ROOT}/Include/${WDK_INC_VERSION}/km/crt")
+
+add_cmakefile_target()

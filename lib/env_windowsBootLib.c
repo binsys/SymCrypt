@@ -5,11 +5,13 @@
 // Copyright (c) Microsoft Corporation. Licensed under the MIT license.
 //
 
-#include <ntddk.h>
-#include <windef.h>
+//#include <ntddk.h>
+//#include <windef.h>
 
 #include "symcrypt.h"
 #include "sc_lib.h"
+
+SYMCRYPT_ENVIRONMENT_WINDOWS_BOOTLIBRARY
 
 //
 // The BlStatusError function, part of the bootlib, is normally defined in blstatus.h

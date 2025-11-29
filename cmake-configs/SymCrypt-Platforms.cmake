@@ -186,7 +186,7 @@ else() # Windows
     if(SYMCRYPT_USE_ASM)
         if(SYMCRYPT_TARGET_ARCH MATCHES "AMD64|X86")
             enable_language(ASM_MASM)
-        elseif(SYMCRYPT_TARGET_ARCH MATCHES "ARM64")
+        elseif(SYMCRYPT_TARGET_ARCH MATCHES "ARM64|ARM")
             if(CMAKE_VERSION VERSION_LESS "3.26.0")
                 message(FATAL_ERROR "CMake version < 3.26.0 does not support ASM_MARMASM")
             else()
@@ -202,6 +202,8 @@ else() # Windows
         add_compile_definitions(_AMD64_)
     elseif(SYMCRYPT_TARGET_ARCH MATCHES "ARM64")
         add_compile_definitions(_ARM64_)
+    elseif(SYMCRYPT_TARGET_ARCH MATCHES "ARM")
+        add_compile_definitions(_ARM_)
     else()
         message(FATAL_ERROR "Unsupported SYMCRYPT_TARGET_ARCH (${SYMCRYPT_TARGET_ARCH}) for Windows")
     endif()
@@ -211,7 +213,7 @@ else() # Windows
     add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/guard:cf>)
     add_link_options(/guard:cf)
     add_link_options(/dynamicbase)
-    add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/WX>)
+    #add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/WX>)
 
     # Disable warning caused by Windows SDK headers
     # C5105: macro expansion producing 'defined' has undefined behavior
@@ -227,15 +229,15 @@ else() # Windows
     endif()
 
     # Remove /RTC1, incompatible with /Ox
-    string( REPLACE "/RTC1" "" CMAKE_CXX_FLAGS_DEBUG ${CMAKE_CXX_FLAGS_DEBUG})
-    string( REPLACE "/RTC1" "" CMAKE_C_FLAGS_DEBUG ${CMAKE_C_FLAGS_DEBUG})
-    string( REPLACE "/RTC1" "" CMAKE_CXX_FLAGS_RELEASE ${CMAKE_CXX_FLAGS_RELEASE})
-    string( REPLACE "/RTC1" "" CMAKE_C_FLAGS_RELEASE ${CMAKE_C_FLAGS_RELEASE})
+    #string( REPLACE "/RTC1" "" CMAKE_CXX_FLAGS_DEBUG ${CMAKE_CXX_FLAGS_DEBUG})
+    #string( REPLACE "/RTC1" "" CMAKE_C_FLAGS_DEBUG ${CMAKE_C_FLAGS_DEBUG})
+    #string( REPLACE "/RTC1" "" CMAKE_CXX_FLAGS_RELEASE ${CMAKE_CXX_FLAGS_RELEASE})
+    #string( REPLACE "/RTC1" "" CMAKE_C_FLAGS_RELEASE ${CMAKE_C_FLAGS_RELEASE})
     # /Od incompatible with /Ox
-    string( REPLACE "/Od" "" CMAKE_CXX_FLAGS_DEBUG ${CMAKE_CXX_FLAGS_DEBUG})
-    string( REPLACE "/Od" "" CMAKE_C_FLAGS_DEBUG ${CMAKE_C_FLAGS_DEBUG})
-    string( REPLACE "/Od" "" CMAKE_CXX_FLAGS_RELEASE ${CMAKE_CXX_FLAGS_RELEASE})
-    string( REPLACE "/Od" "" CMAKE_C_FLAGS_RELEASE ${CMAKE_C_FLAGS_RELEASE})
+    #string( REPLACE "/Od" "" CMAKE_CXX_FLAGS_DEBUG ${CMAKE_CXX_FLAGS_DEBUG})
+    #string( REPLACE "/Od" "" CMAKE_C_FLAGS_DEBUG ${CMAKE_C_FLAGS_DEBUG})
+    #string( REPLACE "/Od" "" CMAKE_CXX_FLAGS_RELEASE ${CMAKE_CXX_FLAGS_RELEASE})
+    #string( REPLACE "/Od" "" CMAKE_C_FLAGS_RELEASE ${CMAKE_C_FLAGS_RELEASE})
 
     if(CMAKE_BUILD_TYPE MATCHES Release)
         add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/Oxs>)
