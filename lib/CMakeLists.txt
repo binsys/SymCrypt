@@ -381,6 +381,8 @@ endif()
 if(WIN32)
     # Disable run-time type information for SymCrypt library - we do not use it
     add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/GR->)
+    
+    #add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/Oi>)
 
     #add_library(symcrypt_usermodewin7 STATIC env_windowsUserModeWin7.c)
     #set_target_properties(symcrypt_usermodewin7 PROPERTIES PREFIX "")
@@ -446,6 +448,6 @@ add_library(symcrypt-fre STATIC env_windowsBootLib.c)
 set_target_properties(symcrypt-fre PROPERTIES PREFIX "")
 target_link_libraries(symcrypt-fre symcrypt_common)
 
-#target_include_directories(symcrypt-fre PRIVATE "${WDK_ROOT}/Include/${WDK_INC_VERSION}/km/crt")
+target_include_directories(symcrypt-fre PRIVATE "${WDK_ROOT}/Include/${WDK_INC_VERSION}/km/crt")
 
 add_cmakefile_target()

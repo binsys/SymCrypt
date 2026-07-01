@@ -1,5 +1,9 @@
 #cmake_minimum_required(VERSION 3.13.0)
 
+#add_compile_options(/wd5287)
+add_compile_options($<$<AND:$<CXX_COMPILER_ID:MSVC>,$<COMPILE_LANGUAGE:C>>:/wd5287>)
+add_compile_options($<$<AND:$<CXX_COMPILER_ID:MSVC>,$<COMPILE_LANGUAGE:CXX>>:/wd5287>)
+
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 message("Python 3 path: ${Python3_EXECUTABLE}")
 
