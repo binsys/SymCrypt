@@ -17,7 +17,13 @@
 #if SYMCRYPT_CPU_X86 | SYMCRYPT_CPU_AMD64
 #include <wmmintrin.h>
 #include <immintrin.h>
+
+// 14361 16299 missing zmmintrin.h
+
+#if !defined(_ZMMINTRIN_H_INCLUDED)
 #include <zmmintrin.h>
+#endif
+
 
     #if SYMCRYPT_GNUC
         #include <x86intrin.h>  // required for definition of _rdseed64_step for GCC 8 and earlier

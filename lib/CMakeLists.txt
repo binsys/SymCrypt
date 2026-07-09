@@ -18,7 +18,7 @@ set(SOURCES_COMMON
     chacha20_poly1305.c
     chacha20.c
     cpuid_notry.c
-    cpuid_um.c
+    #cpuid_um.c
     cpuid.c
     crt.c
     DesTables.c
@@ -438,16 +438,166 @@ if(NOT WIN32)
     endif()
 endif()
 
-include_directories(${SYMCRYPT_SOURCE_DIR}/inc)
+#include_directories(${SYMCRYPT_SOURCE_DIR}/inc)
 
-add_library(symcrypt_common STATIC ${SOURCES_COMMON})
+#add_library(symcrypt_common STATIC ${SOURCES_COMMON})
+#add_definitions(-DPCAT -D_pcat_)
 
-add_definitions(-DPCAT -D_pcat_)
+#add_library(symcrypt-fre STATIC env_windowsBootLib.c)
+#set_target_properties(symcrypt-fre PROPERTIES PREFIX "")
+#target_link_libraries(symcrypt-fre symcrypt_common)
+#target_include_directories(symcrypt-fre PRIVATE "${WDK_ROOT}/Include/${WDK_INC_VERSION}/km/crt")
 
-add_library(symcrypt-fre STATIC env_windowsBootLib.c)
+
+
+message(STATUS "Found MSVC Include Dir:${VC_TOOLS_MSVC}/include")
+
+add_library(
+    symcrypt_common 
+    STATIC
+    ${SOURCES_COMMON}
+)
+
+
+foreach(subdir ${SYMCRYPT_KM_COMMON_INCS})
+    if(IS_DIRECTORY ${subdir})
+        target_include_directories(symcrypt_common PRIVATE "${subdir}")
+    endif()
+endforeach()
+
+# wdk 14393 16299 missing zmmintrin.h,so get from msvc include dir
+target_include_directories(symcrypt_common PRIVATE "${VC_TOOLS_MSVC}/include")
+
+foreach(DEF_ITEM ${PROJECT_COMMON_DEFS})
+    target_compile_definitions(symcrypt_common PRIVATE "${DEF_ITEM}")
+endforeach()
+
+foreach(DEF_ITEM ${PROJECT_ARCH_DEFS})
+    target_compile_definitions(symcrypt_common PRIVATE "${DEF_ITEM}")
+endforeach()
+
+foreach(DEF_ITEM ${SYMCRYPT_KM_COMMON_DEFS})
+    target_compile_definitions(symcrypt_common PRIVATE "${DEF_ITEM}")
+endforeach()
+
+
+
+foreach(FLAG_ITEM ${PROJECT_COMMON_COMPILER_FLAGS})
+    target_compile_options_for_c_and_cpp(symcrypt_common "${FLAG_ITEM}")
+endforeach()
+
+foreach(FLAG_ITEM ${PROJECT_ARCH_COMPILER_FLAGS})
+    target_compile_options_for_c_and_cpp(symcrypt_common "${FLAG_ITEM}")
+endforeach()
+
+#foreach(FLAG_ITEM ${PROJECT_ARCH_COMPILER_ASM_FLAGS})
+#    target_compile_options_for_asm(symcrypt_common "${FLAG_ITEM}")
+#endforeach()
+
+foreach(FLAG_ITEM ${SYMCRYPT_KM_COMMON_COMPILER_FLAGS})
+    target_compile_options_for_c_and_cpp(symcrypt_common "${FLAG_ITEM}")
+endforeach()
+
+#----------------------------------------------------------------------
+
+add_library(
+    symcrypt-fre
+    STATIC
+    env_windowsBootLib.c
+)
+
 set_target_properties(symcrypt-fre PROPERTIES PREFIX "")
 target_link_libraries(symcrypt-fre symcrypt_common)
 
-target_include_directories(symcrypt-fre PRIVATE "${WDK_ROOT}/Include/${WDK_INC_VERSION}/km/crt")
+
+
+foreach(subdir ${SYMCRYPT_KM_COMMON_INCS})
+    if(IS_DIRECTORY ${subdir})
+        target_include_directories(symcrypt-fre PRIVATE "${subdir}")
+    endif()
+endforeach()
+
+foreach(DEF_ITEM ${PROJECT_COMMON_DEFS})
+    target_compile_definitions(symcrypt-fre PRIVATE "${DEF_ITEM}")
+endforeach()
+
+foreach(DEF_ITEM ${PROJECT_ARCH_DEFS})
+    target_compile_definitions(symcrypt-fre PRIVATE "${DEF_ITEM}")
+endforeach()
+
+foreach(DEF_ITEM ${SYMCRYPT_KM_COMMON_DEFS})
+    target_compile_definitions(symcrypt-fre PRIVATE "${DEF_ITEM}")
+endforeach()
+
+
+
+foreach(FLAG_ITEM ${PROJECT_COMMON_COMPILER_FLAGS})
+    target_compile_options_for_c_and_cpp(symcrypt-fre "${FLAG_ITEM}")
+endforeach()
+
+foreach(FLAG_ITEM ${PROJECT_ARCH_COMPILER_FLAGS})
+    target_compile_options_for_c_and_cpp(symcrypt-fre "${FLAG_ITEM}")
+endforeach()
+
+#foreach(FLAG_ITEM ${PROJECT_ARCH_COMPILER_ASM_FLAGS})
+#    target_compile_options_for_asm(symcrypt_common "${FLAG_ITEM}")
+#endforeach()
+
+foreach(FLAG_ITEM ${SYMCRYPT_KM_COMMON_COMPILER_FLAGS})
+    target_compile_options_for_c_and_cpp(symcrypt-fre "${FLAG_ITEM}")
+endforeach()
+
+
+
+
+#-----------------------------------
+
+
+add_library(
+    symcrypt-fre-km
+    STATIC
+    env_windowsKernelModeWin8_1.c
+)
+
+set_target_properties(symcrypt-fre-km PROPERTIES PREFIX "")
+target_link_libraries(symcrypt-fre-km symcrypt_common)
+
+
+
+foreach(subdir ${SYMCRYPT_KM_COMMON_INCS})
+    if(IS_DIRECTORY ${subdir})
+        target_include_directories(symcrypt-fre-km PRIVATE "${subdir}")
+    endif()
+endforeach()
+
+foreach(DEF_ITEM ${PROJECT_COMMON_DEFS})
+    target_compile_definitions(symcrypt-fre-km PRIVATE "${DEF_ITEM}")
+endforeach()
+
+foreach(DEF_ITEM ${PROJECT_ARCH_DEFS})
+    target_compile_definitions(symcrypt-fre-km PRIVATE "${DEF_ITEM}")
+endforeach()
+
+foreach(DEF_ITEM ${SYMCRYPT_KM_COMMON_DEFS})
+    target_compile_definitions(symcrypt-fre-km PRIVATE "${DEF_ITEM}")
+endforeach()
+
+
+
+foreach(FLAG_ITEM ${PROJECT_COMMON_COMPILER_FLAGS})
+    target_compile_options_for_c_and_cpp(symcrypt-fre-km "${FLAG_ITEM}")
+endforeach()
+
+foreach(FLAG_ITEM ${PROJECT_ARCH_COMPILER_FLAGS})
+    target_compile_options_for_c_and_cpp(symcrypt-fre-km "${FLAG_ITEM}")
+endforeach()
+
+#foreach(FLAG_ITEM ${PROJECT_ARCH_COMPILER_ASM_FLAGS})
+#    target_compile_options_for_asm(symcrypt-fre-km "${FLAG_ITEM}")
+#endforeach()
+
+foreach(FLAG_ITEM ${SYMCRYPT_KM_COMMON_COMPILER_FLAGS})
+    target_compile_options_for_c_and_cpp(symcrypt-fre-km "${FLAG_ITEM}")
+endforeach()
 
 add_cmakefile_target()

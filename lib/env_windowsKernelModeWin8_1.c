@@ -17,11 +17,16 @@
 //
 #define _NTSYSTEM_
 
+#undef DBG
+
 #include <ntddk.h>
+
+//#define NT_ASSERT(_exp) ((void)0)
 
 #include "symcrypt.h"
 #include "sc_lib.h"
 
+SYMCRYPT_ENVIRONMENT_WINDOWS_KERNELMODE_LATEST;
 
 #if SYMCRYPT_CPU_AMD64
 //
